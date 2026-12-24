@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - naila-apk.zip
+      - '*.zip'
 permissions:
   contents: write
 jobs:
@@ -20,13 +20,15 @@ jobs:
           gradle-version: '8.5'
       - name: Construir APK
         run: |
-          rm -rf p && mkdir p && unzip -q naila-apk.zip -d p
+          Z=$(ls -t *.zip | grep -v naila-apk | head -1)
+          echo "Usando $Z"
+          rm -rf p && mkdir p && unzip -q "$Z" -d p
           cd p && gradle assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../Naila-Limpieza.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../Naila.apk
       - name: Guardar APK
         run: |
           git config user.name naila
           git config user.email naila@users.noreply.github.com
-          git add Naila-Limpieza.apk
-          git commit -m "APK Naila Limpieza" || true
+          git add Naila.apk
+          git commit -m "APK Naila" || true
           git push
